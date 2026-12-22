@@ -1,9 +1,6 @@
 const links = [
-  { label: "Work", href: "#work" },
-  { label: "Process", href: "#process" },
-  { label: "Contact", href: "#contact" },
-  { label: "Instagram", href: "#" },
-  { label: "Dribbble", href: "#" },
+  { label: "Scenarios", href: "#work" },
+  { label: "How it works", href: "#process" },
 ];
 
 export default function Footer() {
@@ -17,7 +14,7 @@ export default function Footer() {
               <span className="text-lg text-white">✦</span>
             </div>
             <span className="font-heading text-lg font-bold text-[#2B2820]">
-              Sage Studio
+              SideKick
             </span>
           </div>
 
@@ -35,7 +32,7 @@ export default function Footer() {
           </nav>
 
           {/* Copyright */}
-          <p className="text-sm text-[#6B6555]/70">© 2026 Sage Studio</p>
+          <p className="text-sm text-[#6B6555]/70">© 2026 SideKick</p>
         </div>
       </div>
     </footer>

@@ -7,4 +7,4 @@ Real Life Assistant
     npm run dev
 
 ## To do
-- Replace the Sage Studio template text with SideKick content.
+- Build the interview practice screen.

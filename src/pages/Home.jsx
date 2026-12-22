@@ -6,7 +6,7 @@ import Process from "@/components/sections/Process";
 import CTA from "@/components/sections/CTA";
 import Footer from "@/components/sections/Footer";
 
-// Sage Studio — a warm, creamy, character-driven creative studio landing page
+// SideKick landing page
 export default function Home() {
   return (
     <main className="relative bg-[#EFE9DA]">

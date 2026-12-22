@@ -51,22 +51,22 @@ export default function CTA() {
             className="max-w-xl text-center md:text-left"
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-white/70 backdrop-blur-sm">
-              <span className="text-[#B3C89D]">✦</span> Let's talk
+              <span className="text-[#B3C89D]">✦</span> Coming soon
             </span>
             <h2 className="mt-6 font-heading text-5xl font-bold leading-[1.05] tracking-tight text-[#F4EFE2] text-balance md:text-7xl">
-              Let's build something{" "}
-              <span className="text-[#B3C89D]">together.</span>
+              Your first practice is{" "}
+              <span className="text-[#B3C89D]">next.</span>
             </h2>
             <p className="mx-auto mt-6 max-w-md text-lg text-white/60 md:mx-0">
-              Have a project in mind? We'd love to hear about it.
+              Interview practice is the first feature we're building.
             </p>
             <motion.a
-              href="mailto:hello@sage.studio"
+              href="#work"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
               className="group mt-10 inline-flex items-center gap-2.5 rounded-full bg-[#EFE9DA] px-8 py-4 text-sm font-semibold text-[#2B2820] transition-all duration-300 hover:bg-white hover:shadow-[0_12px_50px_-10px_rgba(239,233,218,0.5)]"
             >
-              Start a project
+              See the scenarios
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </motion.a>
           </motion.div>

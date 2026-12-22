@@ -1,11 +1,10 @@
 const ITEMS = [
-  "Design",
-  "Branding",
-  "Interaction",
-  "Motion",
-  "3D Art",
-  "UI / UX",
-  "Creative Direction",
+  "Interviews",
+  "Loan applications",
+  "Presentations",
+  "Enquiries",
+  "Meeting people",
+  "Confidence",
 ];
 
 export default function Marquee() {

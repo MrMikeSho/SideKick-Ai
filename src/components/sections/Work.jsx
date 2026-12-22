@@ -8,30 +8,30 @@ const EASE = [0.22, 1, 0.36, 1];
 
 const projects = [
   {
-    title: "Lumen",
-    category: "Branding",
-    year: "'26",
+    title: "Interviews",
+    category: "Work & loans",
+    year: "01",
     gradient: "from-[#B3C89D] via-[#89A86B] to-[#6B8A52]",
     span: "md:row-span-2",
   },
   {
-    title: "Pulse",
-    category: "Product",
-    year: "'26",
+    title: "Presentations",
+    category: "Speaking",
+    year: "02",
     gradient: "from-[#E8C9A0] via-[#D4A874] to-[#A87648]",
     span: "",
   },
   {
-    title: "Atlas",
-    category: "WebGL",
-    year: "'25",
+    title: "Enquiries",
+    category: "Professional",
+    year: "03",
     gradient: "from-[#F0E0BE] via-[#DCC394] to-[#B89E6E]",
     span: "",
   },
   {
-    title: "Verdant",
-    category: "UI / UX",
-    year: "'25",
+    title: "Saying hello",
+    category: "Social",
+    year: "04",
     gradient: "from-[#9BB87F] via-[#7FA663] to-[#5A7A42]",
     span: "md:col-span-2",
   },
@@ -45,10 +45,10 @@ export default function Work() {
         <div className="mb-14 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#89A86B]/30 bg-[#89A86B]/10 px-4 py-1.5 text-xs font-medium tracking-wide text-[#5A7A42]">
-              <span className="text-[#89A86B]">✦</span> Selected Work
+              <span className="text-[#89A86B]">✦</span> Scenarios
             </span>
             <h2 className="mt-5 font-heading text-4xl font-bold tracking-tight text-[#2B2820] md:text-6xl">
-              Recent projects
+              Where it helps
             </h2>
           </div>
           {/* Pointing character — grounded in a gallery frame */}

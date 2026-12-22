@@ -38,7 +38,7 @@ export default function Hero() {
             <span className="relative flex h-2 w-2">
               <span className="animate-pulse-dot absolute inline-flex h-full w-full rounded-full bg-[#89A86B]" />
             </span>
-            Available for new projects
+            In early development
           </motion.div>
 
           <motion.h1
@@ -47,8 +47,8 @@ export default function Hero() {
             transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
             className="mt-6 font-heading text-5xl font-bold leading-[1.05] tracking-tight text-[#2B2820] text-balance sm:text-6xl md:text-7xl lg:text-[5.2rem]"
           >
-            We make the web feel{" "}
-            <span className="text-[#6B8A52]">alive.</span>
+            Never stuck for{" "}
+            <span className="text-[#6B8A52]">words.</span>
           </motion.h1>
 
           <motion.p
@@ -57,8 +57,8 @@ export default function Hero() {
             transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}
             className="mt-6 max-w-md text-lg text-[#6B6555]"
           >
-            A creative studio crafting brands, products, and interfaces with
-            soul.
+            SideKick helps you practise for the moments that matter, from
+            job interviews to saying hello.
           </motion.p>
 
           <motion.div
@@ -71,14 +71,14 @@ export default function Hero() {
               href="#work"
               className="group inline-flex items-center gap-2 rounded-full bg-[#89A86B] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#6B8A52] hover:shadow-[0_10px_40px_-8px_rgba(137,168,107,0.6)]"
             >
-              View our work
+              See what it helps with
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             <a
-              href="#contact"
+              href="#process"
               className="inline-flex items-center gap-2 rounded-full border border-[#2B2820]/15 bg-white/40 px-7 py-3.5 text-sm font-semibold text-[#2B2820] backdrop-blur-sm transition-all duration-300 hover:border-[#2B2820]/30 hover:bg-white/70"
             >
-              Start a project
+              How it works
             </a>
           </motion.div>
         </div>

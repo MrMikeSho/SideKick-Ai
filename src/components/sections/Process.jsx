@@ -8,21 +8,21 @@ const EASE = [0.22, 1, 0.36, 1];
 const steps = [
   {
     number: "01",
-    title: "Discover",
+    title: "Practise",
     description:
-      "We dig into your brand, audience, and goals to find what makes you unique.",
+      "Rehearse with an AI that plays the other person.",
   },
   {
     number: "02",
-    title: "Design",
+    title: "Improve",
     description:
-      "From concept to pixel-perfect detail — every choice made with intention.",
+      "Get clear feedback on what you said and how to say it better.",
   },
   {
     number: "03",
-    title: "Deliver",
+    title: "Live hints",
     description:
-      "Polished, tested, production-ready work shipped on time, every time.",
+      "Coming later: short prompts in your earbud while you talk.",
   },
 ];
 
@@ -35,18 +35,18 @@ export default function Process() {
           <div className="hidden lg:block">
             <div className="sticky top-0 flex h-screen flex-col justify-center">
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#89A86B]/30 bg-[#89A86B]/10 px-4 py-1.5 text-xs font-medium tracking-wide text-[#5A7A42]">
-                <span className="text-[#89A86B]">✦</span> How we work
+                <span className="text-[#89A86B]">✦</span> How it works
               </span>
               <h2 className="mt-5 font-heading text-4xl font-bold tracking-tight text-[#2B2820] md:text-5xl">
-                Our process
+                Three steps
               </h2>
               <p className="mt-4 max-w-sm text-[#6B6555]">
-                A clear, collaborative approach from first spark to final ship.
+                From practice to the real moment.
               </p>
               <div className="mt-8">
                 <CharacterFrame
                   src={INSPECT_CHAR}
-                  alt="Character inspecting the work"
+                  alt="Cartoon of Mike thinking"
                   className="h-[400px] w-[340px]"
                 />
               </div>
@@ -56,15 +56,15 @@ export default function Process() {
           {/* Mobile header */}
           <div className="lg:hidden">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#89A86B]/30 bg-[#89A86B]/10 px-4 py-1.5 text-xs font-medium tracking-wide text-[#5A7A42]">
-              <span className="text-[#89A86B]">✦</span> How we work
+              <span className="text-[#89A86B]">✦</span> How it works
             </span>
             <h2 className="mt-5 font-heading text-4xl font-bold tracking-tight text-[#2B2820]">
-              Our process
+              Three steps
             </h2>
             <div className="mt-8">
               <CharacterFrame
                 src={INSPECT_CHAR}
-                alt="Character inspecting the work"
+                alt="Cartoon of Mike thinking"
                 className="h-[340px] w-full max-w-sm"
               />
             </div>
