@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 43 40% 90%;
+    --foreground: 44 15% 15%;
+    --card: 42 40% 94%;
+    --card-foreground: 44 15% 15%;
+    --popover: 42 40% 94%;
+    --popover-foreground: 44 15% 15%;
+    --primary: 91 26% 54%;
+    --primary-foreground: 42 40% 96%;
+    --secondary: 42 28% 81%;
+    --secondary-foreground: 44 15% 15%;
+    --muted: 42 24% 84%;
+    --muted-foreground: 46 10% 42%;
+    --accent: 89 28% 70%;
+    --accent-foreground: 44 15% 15%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 42 28% 81%;
+    --input: 42 28% 81%;
+    --ring: 91 26% 54%;
+    --chart-1: 91 26% 54%;
+    --chart-2: 89 28% 70%;
+    --chart-3: 34 45% 62%;
+    --chart-4: 42 52% 76%;
+    --chart-5: 25 40% 55%;
+    --radius: 1rem;
+    --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 44 18% 16%;
+    --sidebar-foreground: 43 40% 90%;
+    --sidebar-primary: 91 26% 54%;
+    --sidebar-primary-foreground: 42 40% 96%;
+    --sidebar-accent: 42 28% 81%;
+    --sidebar-accent-foreground: 44 15% 15%;
+    --sidebar-border: 42 28% 81%;
+    --sidebar-ring: 91 26% 54%;
+  }
+
+  .dark {
+    --background: 43 40% 90%;
+    --foreground: 44 15% 15%;
+    --card: 42 40% 94%;
+    --card-foreground: 44 15% 15%;
+    --popover: 42 40% 94%;
+    --popover-foreground: 44 15% 15%;
+    --primary: 91 26% 54%;
+    --primary-foreground: 42 40% 96%;
+    --secondary: 42 28% 81%;
+    --secondary-foreground: 44 15% 15%;
+    --muted: 42 24% 84%;
+    --muted-foreground: 46 10% 42%;
+    --accent: 89 28% 70%;
+    --accent-foreground: 44 15% 15%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 42 28% 81%;
+    --input: 42 28% 81%;
+    --ring: 91 26% 54%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  ::selection {
+    background: rgba(137, 168, 107, 0.3);
+    color: #2B2820;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #EFE9DA;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #C9BEA3;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #89A86B;
+  }
+}
+
+@layer utilities {
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+  .animate-pulse-dot {
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
