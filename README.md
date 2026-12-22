@@ -7,4 +7,4 @@ Real Life Assistant
     npm run dev
 
 ## To do
-- Build the interview practice screen.
+- Add AI feedback to interview practice.

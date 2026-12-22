@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 const HERO_CHAR = "/images/mike-arms-crossed.webp";
@@ -67,13 +68,13 @@ export default function Hero() {
             transition={{ duration: 0.7, ease: EASE, delay: 0.4 }}
             className="mt-10 flex flex-col items-start gap-4 sm:flex-row"
           >
-            <a
-              href="#work"
+            <Link
+              to="/practice"
               className="group inline-flex items-center gap-2 rounded-full bg-[#89A86B] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#6B8A52] hover:shadow-[0_10px_40px_-8px_rgba(137,168,107,0.6)]"
             >
-              See what it helps with
+              Start practising
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </Link>
             <a
               href="#process"
               className="inline-flex items-center gap-2 rounded-full border border-[#2B2820]/15 bg-white/40 px-7 py-3.5 text-sm font-semibold text-[#2B2820] backdrop-blur-sm transition-all duration-300 hover:border-[#2B2820]/30 hover:bg-white/70"

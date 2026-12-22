@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Replaces the default icons and splash screens with SideKick's, and asks for the mic.
+set -euo pipefail
+RES=android/app/src/main/res
+ICON=resources/icon.png
+BG='#89A86B'
+
+find "$RES" -name 'ic_launcher.png' -o -name 'ic_launcher_round.png' | while read -r f; do
+  size=$(identify -format '%wx%h' "$f")
+  convert "$ICON" -resize "$size" "$f"
+done
+find "$RES" -name 'ic_launcher_foreground.png' | while read -r f; do
+  size=$(identify -format '%wx%h' "$f")
+  inner=$(( ${size%x*} * 60 / 100 ))
+  convert "$ICON" -resize "${inner}x${inner}" -background none -gravity center -extent "$size" "$f"
+done
+find "$RES" -name 'splash.png' | while read -r f; do
+  size=$(identify -format '%wx%h' "$f")
+  w=${size%x*}; h=${size#*x}
+  inner=$(( (w < h ? w : h) / 4 ))
+  convert -size "$size" "xc:$BG" \( "$ICON" -resize "${inner}x${inner}" \) -gravity center -composite "$f"
+done
+sed -i "s/#FFFFFF/$BG/I" "$RES/values/ic_launcher_background.xml"
+
+sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
