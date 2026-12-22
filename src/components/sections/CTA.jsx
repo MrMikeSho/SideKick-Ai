@@ -1,9 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-// TODO: host this image yourself and point this at your own path.
-const SUCCESS_CHAR =
-  "https://media.base44.com/images/public/user_6aabf0e436daa8ab10927ae2/7bc96b434_character-success.png";
+const SUCCESS_CHAR = "/images/mike-arms-crossed.webp";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -32,15 +30,15 @@ export default function CTA() {
 
       <div className="relative mx-auto w-full max-w-7xl px-6">
         <div className="flex flex-col items-center gap-12 md:flex-row md:justify-between md:gap-8">
-          {/* Character — grounded on the floor, mix-blend-screen to blend */}
+          {/* Character — grounded on the floor, transparent background */}
           <div className="relative flex shrink-0 items-end justify-center">
             {/* Ground shadow */}
             <div className="absolute bottom-2 left-1/2 h-3 w-[55%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-md" />
             <img
               src={SUCCESS_CHAR}
-              alt="Character with a successful delivery"
+              alt="Cartoon of Mike with arms crossed"
               draggable={false}
-              className="relative h-[300px] w-auto mix-blend-screen object-contain sm:h-[380px] md:h-[460px]"
+              className="relative h-[300px] w-auto object-contain sm:h-[380px] md:h-[460px]"
             />
           </div>
 

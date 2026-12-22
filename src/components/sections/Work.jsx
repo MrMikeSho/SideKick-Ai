@@ -2,9 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import CharacterFrame from "@/components/CharacterFrame";
 
-// TODO: host this image yourself and point this at your own path.
-const POINTING_CHAR =
-  "https://media.base44.com/images/public/user_6aabf0e436daa8ab10927ae2/c8c91daf6_character-pointing.png";
+const POINTING_CHAR = "/images/mike-arms-crossed.webp";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -57,7 +55,7 @@ export default function Work() {
           <div className="relative hidden md:block">
             <CharacterFrame
               src={POINTING_CHAR}
-              alt="Character pointing at the work"
+              alt="Cartoon of Mike with arms crossed"
               className="h-[220px] w-[200px]"
             />
           </div>

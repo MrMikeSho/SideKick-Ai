@@ -1,21 +1,19 @@
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-// TODO: host this image yourself and point this at your own path.
-const HERO_BG =
-  "https://media.base44.com/images/public/6aabf15442a49bb02bf8d358/c8acb9bf9_cad550b9-73da-416d-a4eb-b30f9291390b.png";
+const HERO_CHAR = "/images/mike-arms-crossed.webp";
 
 const EASE = [0.22, 1, 0.36, 1];
 
 export default function Hero() {
   return (
     <section className="relative flex min-h-screen w-full items-center overflow-hidden">
-      {/* Full-bleed hero image — sage wall with grounded character */}
-      <div className="absolute inset-0">
+      {/* Sage wall with the character standing on the right */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#C3D3A8] to-[#89A86B]">
         <img
-          src={HERO_BG}
-          alt="Sage Studio hero character leaning against a sage-green wall"
-          className="h-full w-full object-cover"
+          src={HERO_CHAR}
+          alt="Cartoon of Mike wearing headphones"
+          className="absolute bottom-0 -right-24 h-[70%] w-auto max-w-none sm:right-0 md:right-[8%] md:h-[92%]"
         />
       </div>
 

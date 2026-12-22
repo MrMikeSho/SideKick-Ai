@@ -1,9 +1,7 @@
 import { motion } from "framer-motion";
 import CharacterFrame from "@/components/CharacterFrame";
 
-// TODO: host this image yourself and point this at your own path.
-const INSPECT_CHAR =
-  "https://media.base44.com/images/public/user_6aabf0e436daa8ab10927ae2/2a3c843a3_character-inspect.png";
+const INSPECT_CHAR = "/images/mike-thinking.webp";
 
 const EASE = [0.22, 1, 0.36, 1];
 

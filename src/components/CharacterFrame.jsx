@@ -1,7 +1,6 @@
 /**
  * A grounded "gallery portrait" frame for character assets.
- * Deep sage interior (dark enough for mix-blend-mode: screen to remove the
- * black PNG background), a warm cream border like a picture frame, a floor
+ * Deep sage interior, a warm cream border like a picture frame, a floor
  * line and soft shadow so the character stands on a solid surface — never
  * floating. Warm light gradient echoes the hero image's lighting.
  */
@@ -38,7 +37,7 @@ export default function CharacterFrame({
         src={src}
         alt={alt}
         draggable={false}
-        className="absolute bottom-0 left-1/2 h-full w-auto max-w-[92%] -translate-x-1/2 mix-blend-screen object-contain"
+        className="absolute bottom-0 left-1/2 h-full w-auto max-w-[92%] -translate-x-1/2 object-contain"
       />
       {/* Optional label badge */}
       {label && (
