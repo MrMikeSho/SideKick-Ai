@@ -69,10 +69,10 @@ export default function Hero() {
             className="mt-10 flex flex-col items-start gap-4 sm:flex-row"
           >
             <Link
-              to="/practice"
+              to="/live"
               className="group inline-flex items-center gap-2 rounded-full bg-[#89A86B] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#6B8A52] hover:shadow-[0_10px_40px_-8px_rgba(137,168,107,0.6)]"
             >
-              Start practising
+              Start SideKick
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
             <a

@@ -22,7 +22,7 @@ const steps = [
     number: "03",
     title: "Live hints",
     description:
-      "Coming later: short prompts in your earbud while you talk.",
+      "Short replies in your earbud while you talk.",
   },
 ];
 

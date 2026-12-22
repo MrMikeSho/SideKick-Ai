@@ -51,14 +51,14 @@ export default function CTA() {
             className="max-w-xl text-center md:text-left"
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium tracking-wide text-white/70 backdrop-blur-sm">
-              <span className="text-[#B3C89D]">✦</span> Coming soon
+              <span className="text-[#B3C89D]">✦</span> Try it
             </span>
             <h2 className="mt-6 font-heading text-5xl font-bold leading-[1.05] tracking-tight text-[#F4EFE2] text-balance md:text-7xl">
-              Your first practice is{" "}
-              <span className="text-[#B3C89D]">next.</span>
+              Your SideKick is{" "}
+              <span className="text-[#B3C89D]">ready.</span>
             </h2>
             <p className="mx-auto mt-6 max-w-md text-lg text-white/60 md:mx-0">
-              Interview practice is the first feature we're building.
+              Listen live, or practise before the big moment.
             </p>
             <motion.a
               href="#work"
