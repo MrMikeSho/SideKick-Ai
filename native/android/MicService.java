@@ -33,6 +33,7 @@ public class MicService extends Service {
     static volatile String mic = "";
     static volatile String error = "";
     static volatile int seconds = 0;
+    static volatile double level = 0; // loudness of the latest 0.1s, 0 to 1
     private static volatile boolean keepGoing = false;
     private static volatile Thread worker;
 
@@ -84,6 +85,7 @@ public class MicService extends Service {
             keepGoing = true;
             mic = "";
             seconds = 0;
+            level = 0;
             worker = new Thread(this::record);
             worker.start();
             starting = false;
@@ -178,17 +180,26 @@ public class MicService extends Service {
             long total = 0;
             try (RandomAccessFile out = new RandomAccessFile(file(this), "rw")) {
                 out.write(header(0));
+                long began = System.currentTimeMillis();
                 while (keepGoing && total < (long) RATE * 2 * MAX_SECONDS) {
                     int n = recorder.read(buffer, 0, buffer.length);
                     if (n <= 0) { error = "The microphone stopped working."; break; }
                     AudioDeviceInfo used = recorder.getRoutedDevice();
                     if (used != null && !isHeadsetMic(used)) {
-                        error = "Android switched to the phone's microphone, so recording stopped.";
+                        // Bluetooth can take a few seconds to take over. Discard the phone mic's sound meanwhile.
+                        if (total == 0 && System.currentTimeMillis() - began < 6000) continue;
+                        error = "Android is using the phone's microphone instead of your earbuds, so recording stopped.";
                         break;
                     }
                     if (used != null) mic = String.valueOf(used.getProductName());
                     out.write(buffer, 0, n);
                     total += n;
+                    int peak = 0;
+                    for (int i = 0; i + 1 < n; i += 2) {
+                        int sample = (short) ((buffer[i] & 0xff) | (buffer[i + 1] << 8));
+                        peak = Math.max(peak, Math.abs(sample));
+                    }
+                    level = peak / 32768.0;
                     seconds = (int) (total / (RATE * 2));
                 }
                 out.seek(0);
@@ -197,6 +208,7 @@ public class MicService extends Service {
         } catch (IOException | InterruptedException | RuntimeException e) {
             error = "Recording failed: " + e.getMessage();
         } finally {
+            level = 0;
             if (recorder != null) recorder.release();
             if (legacySco) {
                 audio.setBluetoothScoOn(false);

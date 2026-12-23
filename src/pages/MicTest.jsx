@@ -3,16 +3,21 @@ import { Link } from "react-router-dom";
 import { registerPlugin } from "@capacitor/core";
 
 const SideKick = registerPlugin("SideKick");
+const BARS = 48;
 
 export default function MicTest() {
   const [status, setStatus] = useState({ running: false, mic: "", seconds: 0, error: "" });
   const [audio, setAudio] = useState("");
   const [problem, setProblem] = useState("");
+  const [levels, setLevels] = useState(() => Array(BARS).fill(0));
 
   useEffect(() => {
-    const read = () => SideKick.status().then(setStatus).catch(() => {});
+    const read = () => SideKick.status().then((s) => {
+      setStatus(s);
+      if (s.running) setLevels((l) => [...l.slice(1), s.level || 0]);
+    }).catch(() => {});
     read();
-    const timer = setInterval(read, 1000);
+    const timer = setInterval(read, 100);
     return () => clearInterval(timer);
   }, []);
 
@@ -27,6 +32,7 @@ export default function MicTest() {
 
   const start = () => run(async () => {
     setAudio("");
+    setLevels(Array(BARS).fill(0));
     setStatus(await SideKick.start());
   });
   const stop = () => run(async () => setStatus(await SideKick.stop()));
@@ -50,6 +56,13 @@ export default function MicTest() {
         className={`rounded-3xl px-6 py-8 text-xl font-bold text-white ${status.running ? "bg-red-600" : "bg-[#6B8A52]"}`}>
         {status.running ? `Stop (${status.seconds}s)` : "Start"}
       </button>
+
+      <div role="img" aria-label="Sound level" className="flex h-32 items-center justify-between rounded-2xl bg-[#2B2820] px-3">
+        {levels.map((v, i) => (
+          <span key={i} className="w-1 rounded-full bg-white" style={{ height: `${Math.max(4, Math.sqrt(v) * 100)}%` }} />
+        ))}
+      </div>
+      <p className="-mt-3 text-xs text-[#6B6555]">The bars should jump when someone speaks.</p>
 
       {status.mic && <p>Microphone used: <strong>{status.mic}</strong></p>}
       {(problem || status.error) && <p role="alert" className="text-sm text-red-700">{problem || status.error}</p>}

@@ -99,6 +99,7 @@ public class SideKickPlugin extends Plugin {
         out.put("mic", MicService.mic);
         out.put("seconds", MicService.seconds);
         out.put("error", MicService.error);
+        out.put("level", MicService.level);
         return out;
     }
 }
