@@ -52,4 +52,6 @@ GRADLE
 if [ "${SIDEKICK_TEST:-}" = "1" ]; then
   printf '\nandroid { defaultConfig { applicationIdSuffix ".test" } }\n' >> android/app/build.gradle
   sed -i 's#>SideKick<#>SideKick Test<#g' "$RES/values/strings.xml"
+  # The automated check talks to a pretend AI server over plain http.
+  sed -i 's#<application#<application android:usesCleartextTraffic="true"#' android/app/src/main/AndroidManifest.xml
 fi

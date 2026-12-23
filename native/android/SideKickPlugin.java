@@ -2,7 +2,9 @@ package com.mrmikesho.sidekick;
 
 import android.Manifest;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Base64;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -49,10 +51,22 @@ public class SideKickPlugin extends Plugin {
     }
 
     private void launch(PluginCall call) {
+        if (MicService.active()) MicService.finish();
+        if (MicService.active()) {
+            call.reject("SideKick is still stopping. Try again in a moment.");
+            return;
+        }
         try {
             MicService.error = "";
             MicService.starting = true;
-            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), MicService.class));
+            Intent intent = new Intent(getContext(), MicService.class);
+            for (String key : new String[] { "mode", "source", "apiKey", "system", "model", "baseUrl" }) {
+                intent.putExtra(key, call.getString(key, ""));
+            }
+            for (String key : new String[] { "search", "nudge", "anyMic" }) {
+                intent.putExtra(key, call.getBoolean(key, false));
+            }
+            ContextCompat.startForegroundService(getContext(), intent);
             call.resolve(state());
         } catch (Exception e) {
             MicService.starting = false;
@@ -64,6 +78,20 @@ public class SideKickPlugin extends Plugin {
     public void stop(PluginCall call) {
         MicService.finish();
         call.resolve(state());
+    }
+
+    @PluginMethod
+    public void stuck(PluginCall call) {
+        MicService.askStuck();
+        call.resolve(state());
+    }
+
+    /** Opens this app's Android settings, for the battery option. */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        getContext().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", getContext().getPackageName(), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        call.resolve();
     }
 
     @PluginMethod
@@ -103,6 +131,9 @@ public class SideKickPlugin extends Plugin {
         out.put("error", MicService.error);
         out.put("level", MicService.level);
         out.put("diag", MicService.diag);
+        out.put("phase", MicService.phase);
+        out.put("turns", MicService.turns);
+        out.put("loudest", MicService.loudest);
         return out;
     }
 }

@@ -1,155 +1,72 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { TextToSpeech } from "@capacitor-community/text-to-speech";
-import { toWavBase64 } from "@/lib/audio";
-import { SCENARIOS, getReply } from "@/lib/coach";
+import { SCENARIOS, MODEL, systemPrompt, getFeedback } from "@/lib/coach";
+import { MODES, SideKick, load, save } from "@/lib/native";
 
-const load = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
-const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+const PHASES = { connecting: "Connecting your earbuds…", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking in your ear…" };
+const field = "mt-1 w-full rounded-xl border border-[#2B2820]/20 bg-white p-3";
 
-async function speak(text) {
-  try {
-    await TextToSpeech.stop();
-    await TextToSpeech.speak({ text, lang: "en-US", rate: 1.0 });
-  } catch {
-    /* the reply is still on screen */
-  }
+// Saved on the phone, so it is still there next time.
+function useSaved(key, fallback) {
+  const [value, setValue] = useState(() => load(key) || fallback);
+  return [value, (v) => { setValue(v); save(key, v); }];
+}
+
+function parse(json) {
+  try { return JSON.parse(json || "[]"); } catch { return []; }
 }
 
 export default function Live() {
-  const [apiKey, setApiKey] = useState(() => load("sk_key"));
-  const [about, setAbout] = useState(() => load("sk_about"));
-  const [scenario, setScenario] = useState(null); // set while SideKick is running
-  const [state, setState] = useState("idle"); // idle | listening | thinking | speaking
-  const [last, setLast] = useState(null);
-  const [error, setError] = useState("");
-  const session = useRef(0); // changes whenever earlier work should be ignored
-  const stream = useRef(null);
-  const recorder = useRef(null);
-  const request = useRef(null);
-  const forced = useRef(null); // "send" or "stuck", set by the buttons
-  const wake = useRef(null);
+  const [apiKey, setApiKey] = useSaved("sk_key", "");
+  const [about, setAbout] = useSaved("sk_about", "");
+  const [scenario, setScenario] = useSaved("sk_scenario", "meeting");
+  const [style, setStyle] = useSaved("sk_style", "sentence");
+  const [source, setSource] = useSaved("sk_source", "call");
+  const [search, setSearch] = useSaved("sk_search", "off");
+  const [nudge, setNudge] = useSaved("sk_nudge", "on");
+  const [status, setStatus] = useState({ running: false });
+  const [problem, setProblem] = useState("");
+  const [feedback, setFeedback] = useState("");
 
-  function end() {
-    session.current += 1;
-    request.current?.abort();
-    if (recorder.current?.state === "recording") recorder.current.stop();
-    stream.current?.getTracks().forEach((t) => t.stop());
-    stream.current = null;
-    wake.current?.release().catch(() => {});
-    wake.current = null;
-    TextToSpeech.stop().catch(() => {});
-  }
-
-  function stop(message = "") {
-    end();
-    setScenario(null);
-    setState("idle");
-    setError(message);
-  }
-
-  // Never keep the microphone on after leaving the screen or the app.
+  // The service keeps going when the screen is locked; this only mirrors it.
   useEffect(() => {
-    const hidden = () => { if (document.hidden && stream.current) stop("Stopped because the app was closed or the screen went off."); };
-    document.addEventListener("visibilitychange", hidden);
-    return () => { document.removeEventListener("visibilitychange", hidden); end(); };
+    const read = () => SideKick.status().then(setStatus).catch(() => {});
+    read();
+    const timer = setInterval(read, 400);
+    return () => clearInterval(timer);
   }, []);
 
-  // Records until the speaker pauses. Resolves null if nobody spoke.
-  function record(mic, ctx, analyser) {
-    return new Promise((resolve, reject) => {
-      const chunks = [];
-      const rec = new MediaRecorder(mic);
-      const samples = new Uint8Array(analyser.fftSize);
-      const started = Date.now();
-      let lastVoice = 0;
-      const timer = setInterval(() => {
-        analyser.getByteTimeDomainData(samples);
-        const loud = Math.sqrt(samples.reduce((s, v) => s + (v - 128) ** 2, 0) / samples.length);
-        const now = Date.now();
-        if (loud > 6) lastVoice = now;
-        const paused = lastVoice && now - lastVoice > 1200;
-        if ((paused || now - started > 20000) && rec.state === "recording") rec.stop();
-      }, 100);
-      rec.ondataavailable = (e) => chunks.push(e.data);
-      rec.onstop = () => {
-        clearInterval(timer);
-        resolve(lastVoice || forced.current === "send" ? new Blob(chunks, { type: rec.mimeType }) : null);
-      };
-      recorder.current = rec;
-      try { rec.start(); } catch (e) { clearInterval(timer); reject(e); }
-    });
-  }
-
-  async function run(key, id) {
-    const history = [];
-    let quiet = 0;
-    let ctx;
+  const run = async (action) => {
+    setProblem("");
     try {
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      if (id !== session.current) return mic.getTracks().forEach((t) => t.stop());
-      stream.current = mic;
-      navigator.wakeLock?.request("screen").then((lock) => { if (id === session.current) wake.current = lock; else lock.release(); }).catch(() => {});
-      ctx = new AudioContext();
-      await ctx.resume();
-      const analyser = ctx.createAnalyser();
-      ctx.createMediaStreamSource(mic).connect(analyser);
-
-      while (id === session.current) {
-        setState("listening");
-        forced.current = null;
-        const blob = await record(mic, ctx, analyser);
-        if (id !== session.current) break;
-        const stuck = forced.current === "stuck";
-        if (!blob && !stuck) {
-          if (++quiet >= 15) return stop("Stopped after a long silence. Tap a situation to start again.");
-          continue;
-        }
-        quiet = 0;
-        setState("thinking");
-        const controller = new AbortController();
-        request.current = controller;
-        const timeout = setTimeout(() => controller.abort(), 15000);
-        let turn;
-        try {
-          const audio = stuck ? null : await toWavBase64(blob);
-          turn = await getReply({ apiKey, scenario: key, about, history: history.slice(-8), audio, signal: controller.signal });
-        } catch (e) {
-          if (e.name !== "AbortError") throw e;
-          if (id === session.current) setError("Slow connection. Still listening.");
-          continue;
-        } finally {
-          clearTimeout(timeout);
-        }
-        if (id !== session.current) break;
-        if (!turn.reply) continue;
-        history.push(turn);
-        setError("");
-        setLast(turn);
-        setState("speaking"); // not listening now, so SideKick doesn't hear itself
-        await speak(turn.reply);
-      }
+      await action();
     } catch (e) {
-      if (id === session.current) stop(e.name === "NotAllowedError" ? "Allow microphone access and try again." : e.message);
-    } finally {
-      ctx?.close();
+      setProblem(e.message);
     }
-  }
-
-  function begin(key) {
-    end();
-    setError("");
-    setLast(null);
-    setScenario(key);
-    setState("listening");
-    run(key, session.current);
-  }
-
-  const force = (what) => {
-    if (recorder.current?.state !== "recording") return;
-    forced.current = what;
-    recorder.current.stop();
   };
+
+  const begin = (key) => run(async () => {
+    setScenario(key);
+    setFeedback("");
+    setStatus(await SideKick.start({
+      mode: "live", source, apiKey, model: MODEL,
+      system: systemPrompt({ scenario: key, about, style }),
+      search: search === "on", nudge: nudge === "on",
+    }));
+  });
+
+  const turns = parse(status.turns);
+  const last = turns[turns.length - 1];
+  const review = () => run(async () => {
+    setFeedback("Thinking…");
+    try {
+      setFeedback(await getFeedback({ apiKey, scenario, turns }));
+    } catch (e) {
+      setFeedback("");
+      throw e;
+    }
+  });
+  const error = problem || status.error;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-6 py-8">
@@ -158,12 +75,26 @@ export default function Live() {
         <Link to="/practice">Practise instead</Link>
       </div>
       <h1 className="font-heading text-3xl font-bold">Live SideKick</h1>
-      {!scenario && <Link to="/mictest" className="rounded-full border border-[#6B8A52] px-6 py-3 text-center font-semibold text-[#5A7A42]">Test earphone mic (phone locked)</Link>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-      {!scenario ? (
+      {status.running ? (
         <>
-          <p className="text-[#6B6555]">Put your earbuds in, tap the situation, then say "hi".</p>
+          <p className="font-semibold">{SCENARIOS[scenario].label}. You can lock your phone now.</p>
+          <div aria-live="polite" className="rounded-3xl bg-white/70 p-6">
+            <p className="text-sm font-semibold text-[#5A7A42]">{PHASES[status.phase] || "Starting…"}</p>
+            <div className="mt-2 h-2 rounded-full bg-[#2B2820]/10">
+              <div className="h-2 rounded-full bg-[#6B8A52]" style={{ width: `${Math.min(100, Math.sqrt(status.level || 0) * 200)}%` }} />
+            </div>
+            {last?.heard && <p className="mt-3 text-sm text-[#6B6555]">Heard: {last.heard}</p>}
+            <p className="mt-2 font-heading text-2xl font-bold">{last ? last.reply : 'Say "hi".'}</p>
+            {last && <p className="mt-2 text-xs text-[#6B6555]">Answered in {(last.ms / 1000).toFixed(1)} s</p>}
+          </div>
+          <button onClick={() => run(() => SideKick.stuck())} className="rounded-full border border-[#2B2820]/20 px-6 py-3 font-semibold">I'm out of words</button>
+          <button onClick={() => run(async () => setStatus(await SideKick.stop()))} className="rounded-full bg-red-600 px-6 py-4 font-bold text-white">Stop</button>
+        </>
+      ) : (
+        <>
+          <p className="text-[#6B6555]">Put an earbud in, tap the situation, wait for "Ready", then say "hi".</p>
           <div className="grid grid-cols-2 gap-3">
             {Object.entries(SCENARIOS).map(([k, s]) => (
               <button key={k} disabled={!apiKey} onClick={() => begin(k)}
@@ -172,34 +103,54 @@ export default function Live() {
               </button>
             ))}
           </div>
-          {scenario === null && <p className="text-xs text-[#6B6555]">At roadblocks, use it only when parked and answer truthfully.</p>}
+          <p className="text-xs text-[#6B6555]">At roadblocks, use it only when parked and answer truthfully.</p>
+
+          {turns.length > 0 && (
+            <section className="rounded-2xl bg-white/60 p-4">
+              <h2 className="font-semibold">Last conversation</h2>
+              {turns.map((t, i) => <p key={i} className="mt-2 text-sm">{t.heard && <span className="text-[#6B6555]">{t.heard} → </span>}<strong>{t.reply}</strong></p>)}
+              <button onClick={review} disabled={!apiKey} className="mt-3 text-sm font-semibold text-[#5A7A42]">How did I do?</button>
+              {feedback && <p className="mt-2 whitespace-pre-wrap text-sm">{feedback}</p>}
+            </section>
+          )}
+
           <details open={!apiKey} className="rounded-2xl bg-white/60 p-4">
             <summary className="font-semibold">Set up</summary>
             <label className="mt-3 block text-sm font-medium">AI key
-              <input type="password" value={apiKey} autoComplete="off"
-                onChange={(e) => { const v = e.target.value.trim(); setApiKey(v); save("sk_key", v); }}
-                className="mt-1 w-full rounded-xl border border-[#2B2820]/20 bg-white p-3" />
+              <input type="password" value={apiKey} autoComplete="off" onChange={(e) => setApiKey(e.target.value.trim())} className={field} />
             </label>
             <label className="mt-3 block text-sm font-medium">About me (optional, only true facts)
-              <textarea rows={4} value={about} placeholder="My name, work, business, experience..."
-                onChange={(e) => { setAbout(e.target.value); save("sk_about", e.target.value); }}
-                className="mt-1 w-full rounded-xl border border-[#2B2820]/20 bg-white p-3" />
+              <textarea rows={4} value={about} placeholder="My name, work, business, experience..." onChange={(e) => setAbout(e.target.value)} className={field} />
             </label>
-            <p className="mt-2 text-xs text-[#6B6555]">Both stay on this phone. While SideKick runs, what the mic hears and these facts are sent to the AI service.</p>
+            <label className="mt-3 block text-sm font-medium">What you hear
+              <select value={style} onChange={(e) => setStyle(e.target.value)} className={field}>
+                <option value="sentence">Full sentence</option>
+                <option value="hint">Short hint</option>
+              </select>
+            </label>
+            <label className="mt-3 block text-sm font-medium">Recording mode
+              <select value={source} onChange={(e) => setSource(e.target.value)} className={field}>
+                {Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <label className="mt-3 flex items-center gap-3 text-sm">
+              <input type="checkbox" className="h-5 w-5" checked={nudge === "on"} onChange={(e) => setNudge(e.target.checked ? "on" : "off")} />
+              Give me a line after a long silence
+            </label>
+            <label className="mt-3 flex items-center gap-3 text-sm">
+              <input type="checkbox" className="h-5 w-5" checked={search === "on"} onChange={(e) => setSearch(e.target.checked ? "on" : "off")} />
+              Google search (slower, may need a paid key)
+            </label>
+            <button onClick={() => run(() => SideKick.openSettings())} className="mt-3 text-sm font-semibold text-[#5A7A42]">Phone settings (set Battery to Unrestricted)</button>
+            <p className="mt-2 text-xs text-[#6B6555]">Your key and facts are saved on this phone. While SideKick runs, what the mic hears and these facts are sent to the AI service.</p>
           </details>
-        </>
-      ) : (
-        <>
-          <p className="font-semibold">{SCENARIOS[scenario].label}</p>
-          <div aria-live="polite" className="rounded-3xl bg-white/70 p-6">
-            <p className="text-sm font-semibold text-[#5A7A42]">
-              {state === "thinking" ? "Thinking…" : state === "speaking" ? "In your earbuds…" : "Listening…"}
-            </p>
-            <p className="mt-3 font-heading text-2xl font-bold">{last ? last.reply : 'Say "hi" to them.'}</p>
-          </div>
-          <button disabled={state !== "listening"} onClick={() => force("send")} className="rounded-full border border-[#2B2820]/20 px-6 py-3 font-semibold disabled:opacity-40">Reply now</button>
-          <button disabled={state !== "listening"} onClick={() => force("stuck")} className="rounded-full border border-[#2B2820]/20 px-6 py-3 font-semibold disabled:opacity-40">I'm out of words</button>
-          <button onClick={() => stop()} className="rounded-full bg-red-600 px-6 py-4 font-bold text-white">Stop</button>
+          <Link to="/mictest" className="rounded-full border border-[#6B8A52] px-6 py-3 text-center font-semibold text-[#5A7A42]">Test earphone mic</Link>
+          {status.diag && (
+            <details className="rounded-2xl bg-white/60 p-4">
+              <summary className="font-semibold">Diagnostic</summary>
+              <pre className="mt-2 select-text whitespace-pre-wrap text-xs">{status.diag}</pre>
+            </details>
+          )}
         </>
       )}
     </main>

@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { registerPlugin } from "@capacitor/core";
+import { MODES, SideKick, load, save } from "@/lib/native";
 
-const SideKick = registerPlugin("SideKick");
 const BARS = 48;
 
 export default function MicTest() {
   const [status, setStatus] = useState({ running: false, mic: "", seconds: 0, error: "" });
   const [audio, setAudio] = useState("");
   const [problem, setProblem] = useState("");
+  const [source, setSource] = useState(() => load("sk_source") || "call");
+  const [takes, setTakes] = useState([]);
   const [levels, setLevels] = useState(() => Array(BARS).fill(0));
 
   useEffect(() => {
@@ -33,9 +34,13 @@ export default function MicTest() {
   const start = () => run(async () => {
     setAudio("");
     setLevels(Array(BARS).fill(0));
-    setStatus(await SideKick.start());
+    setStatus(await SideKick.start({ mode: "test", source }));
   });
-  const stop = () => run(async () => setStatus(await SideKick.stop()));
+  const stop = () => run(async () => {
+    const s = await SideKick.stop();
+    setStatus(s);
+    setTakes((t) => [`${MODES[source]}: loudest ${s.loudest} (${s.seconds}s)`, ...t].slice(0, 8));
+  });
   const play = () => run(async () => {
     const { data } = await SideKick.recording();
     setAudio(`data:audio/wav;base64,${data}`);
@@ -52,6 +57,13 @@ export default function MicTest() {
         <li>Unlock, tap Stop, then play it back.</li>
       </ol>
 
+      <label className="text-sm font-medium">Recording mode
+        <select value={source} disabled={status.running} onChange={(e) => { setSource(e.target.value); save("sk_source", e.target.value); }}
+          className="mt-1 w-full rounded-xl border border-[#2B2820]/20 bg-white p-3">
+          {Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </label>
+
       <button onClick={status.running ? stop : start}
         className={`rounded-3xl px-6 py-8 text-xl font-bold text-white ${status.running ? "bg-red-600" : "bg-[#6B8A52]"}`}>
         {status.running ? `Stop (${status.seconds}s)` : "Start"}
@@ -64,6 +76,7 @@ export default function MicTest() {
       </div>
       <p className="-mt-3 text-xs text-[#6B6555]">The bars should jump when someone speaks.</p>
 
+      {takes.length > 0 && <ul className="rounded-2xl bg-white/60 p-4 text-sm">{takes.map((t, i) => <li key={i}>{t}</li>)}</ul>}
       {status.mic && <p>Microphone used: <strong>{status.mic}</strong></p>}
       {(problem || status.error) && <p role="alert" className="text-sm text-red-700">{problem || status.error}</p>}
 
