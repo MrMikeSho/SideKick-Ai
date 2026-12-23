@@ -23,3 +23,12 @@ done
 sed -i "s/#FFFFFF/$BG/I" "$RES/values/ic_launcher_background.xml"
 
 sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
+# Native background microphone service.
+cp native/android/*.java android/app/src/main/java/com/mrmikesho/sidekick/
+MANIFEST=android/app/src/main/AndroidManifest.xml
+sed -i 's#</application>#    <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />\n    </application>#' "$MANIFEST"
+for p in FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS WAKE_LOCK; do
+  sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" "$MANIFEST"
+done
+grep -q 'MicService' "$MANIFEST"

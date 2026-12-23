@@ -158,6 +158,7 @@ export default function Live() {
         <Link to="/practice">Practise instead</Link>
       </div>
       <h1 className="font-heading text-3xl font-bold">Live SideKick</h1>
+      {!scenario && <Link to="/mictest" className="rounded-full border border-[#6B8A52] px-6 py-3 text-center font-semibold text-[#5A7A42]">Test earphone mic (phone locked)</Link>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       {!scenario ? (
