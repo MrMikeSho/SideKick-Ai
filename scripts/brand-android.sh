@@ -28,7 +28,7 @@ sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.
 cp native/android/*.java android/app/src/main/java/com/mrmikesho/sidekick/
 MANIFEST=android/app/src/main/AndroidManifest.xml
 sed -i 's#</application>#    <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />\n    </application>#' "$MANIFEST"
-for p in FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS WAKE_LOCK; do
+for p in BLUETOOTH_CONNECT FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS WAKE_LOCK; do
   sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" "$MANIFEST"
 done
 grep -q 'MicService' "$MANIFEST"
@@ -47,3 +47,9 @@ android {
     }
 }
 GRADLE
+
+# Test builds install beside the stable app, so trying one never touches it.
+if [ "${SIDEKICK_TEST:-}" = "1" ]; then
+  printf '\nandroid { defaultConfig { applicationIdSuffix ".test" } }\n' >> android/app/build.gradle
+  sed -i 's#>SideKick<#>SideKick Test<#g' "$RES/values/strings.xml"
+fi

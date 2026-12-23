@@ -1,13 +1,16 @@
 name: Build Android app
 on:
   push:
-    branches: [main, add-web-app]
+    branches: [test, main]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      SIDEKICK_TEST: ${{ github.ref_name != 'main' && '1' || '0' }}
+      APP_ID: ${{ github.ref_name != 'main' && 'com.mrmikesho.sidekick.test' || 'com.mrmikesho.sidekick' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,16 +31,38 @@ jobs:
           test -f ~/.sidekick/debug.keystore || keytool -genkeypair -keystore ~/.sidekick/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SideKick Test"
       - run: npm install
       - run: npm run build
+      - name: Check every screen
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          npx vite preview --port 4173 --strictPort &
+          sleep 5
+          node scripts/check-screens.mjs
       - run: npx cap add android
       - run: command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
       - run: bash scripts/brand-android.sh
       - run: npx cap sync android
       - run: ./gradlew assembleDebug
         working-directory: android
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SideKick.apk
-      - name: Publish the APK
+      - name: Allow the virtual phone to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check the app on a virtual Android 13 phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            node scripts/check-phone.mjs
+      - name: Publish the APK (only reached if every check passed)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view test-build >/dev/null 2>&1 || gh release create test-build --prerelease --target "$GITHUB_SHA" --title "SideKick test build" --notes "Latest test version."
-          gh release upload test-build SideKick.apk --clobber
+          if [ "$GITHUB_REF_NAME" = "main" ]; then tag=stable; apk=SideKick.apk; else tag=test-latest; apk=SideKick-test.apk; fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "SideKick $tag" --notes "Built from $GITHUB_REF_NAME after automated checks."
+          gh release upload "$tag" "$apk" phone-check.png --clobber

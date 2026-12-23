@@ -71,6 +71,12 @@ export default function MicTest() {
         <button onClick={play} className="rounded-full border border-[#2B2820]/20 px-6 py-3 font-semibold">Load last recording</button>
       )}
       {audio && <audio controls src={audio} className="w-full" />}
+      {status.diag && (
+        <details open className="rounded-2xl bg-white/60 p-4">
+          <summary className="font-semibold">Diagnostic (screenshot this)</summary>
+          <pre className="mt-2 select-text whitespace-pre-wrap text-xs">{status.diag}</pre>
+        </details>
+      )}
       <p className="text-xs text-[#6B6555]">Stops by itself after 2 minutes. The recording stays on this phone and nothing is sent anywhere. Tell your friend you are recording.</p>
     </main>
   );

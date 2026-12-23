@@ -22,7 +22,8 @@ import java.io.IOException;
     name = "SideKick",
     permissions = {
         @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }),
-        @Permission(alias = "notify", strings = { Manifest.permission.POST_NOTIFICATIONS })
+        @Permission(alias = "notify", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_CONNECT })
     }
 )
 public class SideKickPlugin extends Plugin {
@@ -30,7 +31,8 @@ public class SideKickPlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         boolean askNotify = Build.VERSION.SDK_INT >= 33 && getPermissionState("notify") == PermissionState.PROMPT;
-        if (getPermissionState("mic") != PermissionState.GRANTED || askNotify) {
+        boolean askBluetooth = Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetooth") == PermissionState.PROMPT;
+        if (getPermissionState("mic") != PermissionState.GRANTED || askNotify || askBluetooth) {
             requestAllPermissions(call, "permissionsAnswered");
             return;
         }
@@ -100,6 +102,7 @@ public class SideKickPlugin extends Plugin {
         out.put("seconds", MicService.seconds);
         out.put("error", MicService.error);
         out.put("level", MicService.level);
+        out.put("diag", MicService.diag);
         return out;
     }
 }
