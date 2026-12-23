@@ -32,3 +32,18 @@ for p in FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS WAK
   sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" "$MANIFEST"
 done
 grep -q 'MicService' "$MANIFEST"
+
+# Sign every build with the same key, so updates install over the old app and keep its settings.
+cat >> android/app/build.gradle <<'GRADLE'
+
+android {
+    signingConfigs {
+        debug {
+            storeFile file("${System.getenv('HOME')}/.sidekick/debug.keystore")
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+}
+GRADLE

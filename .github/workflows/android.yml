@@ -20,8 +20,12 @@ jobs:
       # Keep one signing key, so a new build installs over the old one.
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          path: ~/.sidekick/debug.keystore
+          key: signing-key-v2
+      - name: Create the signing key if there is none yet
+        run: |
+          mkdir -p ~/.sidekick
+          test -f ~/.sidekick/debug.keystore || keytool -genkeypair -keystore ~/.sidekick/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SideKick Test"
       - run: npm install
       - run: npm run build
       - run: npx cap add android
