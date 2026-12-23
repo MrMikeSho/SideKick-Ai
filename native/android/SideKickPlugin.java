@@ -1,0 +1,104 @@
+package com.mrmikesho.sidekick;
+
+import android.Manifest;
+import android.content.Intent;
+import android.os.Build;
+import android.util.Base64;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+
+/** Lets the app's screens control the background microphone service. */
+@CapacitorPlugin(
+    name = "SideKick",
+    permissions = {
+        @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }),
+        @Permission(alias = "notify", strings = { Manifest.permission.POST_NOTIFICATIONS })
+    }
+)
+public class SideKickPlugin extends Plugin {
+
+    @PluginMethod
+    public void start(PluginCall call) {
+        boolean askNotify = Build.VERSION.SDK_INT >= 33 && getPermissionState("notify") == PermissionState.PROMPT;
+        if (getPermissionState("mic") != PermissionState.GRANTED || askNotify) {
+            requestAllPermissions(call, "permissionsAnswered");
+            return;
+        }
+        launch(call);
+    }
+
+    @PermissionCallback
+    private void permissionsAnswered(PluginCall call) {
+        if (getPermissionState("mic") != PermissionState.GRANTED) {
+            call.reject("Allow microphone access and try again.");
+            return;
+        }
+        launch(call);
+    }
+
+    private void launch(PluginCall call) {
+        try {
+            MicService.error = "";
+            MicService.starting = true;
+            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), MicService.class));
+            call.resolve(state());
+        } catch (Exception e) {
+            MicService.starting = false;
+            call.reject("Could not start: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        MicService.finish();
+        call.resolve(state());
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        call.resolve(state());
+    }
+
+    /** The last test recording, as base64 WAV. */
+    @PluginMethod
+    public void recording(PluginCall call) {
+        File file = MicService.file(getContext());
+        if (MicService.active() || !file.exists()) {
+            call.reject("No finished recording yet.");
+            return;
+        }
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] bytes = new byte[(int) file.length()];
+            int at = 0;
+            while (at < bytes.length) {
+                int n = in.read(bytes, at, bytes.length - at);
+                if (n < 0) break;
+                at += n;
+            }
+            JSObject out = new JSObject();
+            out.put("data", Base64.encodeToString(bytes, Base64.NO_WRAP));
+            call.resolve(out);
+        } catch (IOException e) {
+            call.reject("Could not read the recording.");
+        }
+    }
+
+    private JSObject state() {
+        JSObject out = new JSObject();
+        out.put("running", MicService.active());
+        out.put("mic", MicService.mic);
+        out.put("seconds", MicService.seconds);
+        out.put("error", MicService.error);
+        return out;
+    }
+}

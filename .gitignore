@@ -13,7 +13,7 @@ pnpm-debug.log*
 node_modules
 dist
 dist-ssr
-android
+/android
 *.local
 
 # Editor directories and files
