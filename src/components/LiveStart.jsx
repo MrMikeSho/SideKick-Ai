@@ -45,7 +45,7 @@ export default function LiveStart({ active, onPick, onSetup, setupOpen, error })
         <Repeat style={{ width: u(40), height: u(40) }} /> Practise instead
       </Link>
 
-      <h1 style={{ position: "absolute", left: u(66), top: u(194), fontSize: u(152), lineHeight: u(133), fontWeight: 800, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+      <h1 style={{ position: "absolute", left: u(66), top: u(202), fontSize: u(141), lineHeight: u(133), fontWeight: 800, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
         Live<br />Side<span style={{ background: "linear-gradient(150deg,#1B2150 35%,#9FB3D9 50%,#1B2150 66%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>K</span>ick
       </h1>
       <Fine n={38} color={rainbow} style={box(728, 318, 372, 148)} />
@@ -74,17 +74,17 @@ export default function LiveStart({ active, onPick, onSetup, setupOpen, error })
 
       {CARDS.map(({ key, icon: Icon, tag, at: [x, y, w, h], turn, bg, dot, ink }) => (
         <button key={key} onClick={() => onPick(key)} className="active:opacity-70"
-          style={{ ...box(x, y + 640, w, h), transform: `rotate(${turn}deg)`, background: bg, borderRadius: u(52), border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 10px 24px rgba(90,80,170,.18)", display: "flex", alignItems: "center", gap: u(16), padding: `0 ${u(12)} 0 ${u(16)}`, textAlign: "left" }}>
-          <span style={{ width: u(78), height: u(78), flexShrink: 0, borderRadius: "50%", background: dot, color: ink, display: "grid", placeItems: "center", boxShadow: "0 4px 12px rgba(90,80,170,.22)", border: `${u(5)} solid rgba(255,255,255,.85)` }}>
+          style={{ ...box(x, y + 640, w, h), transform: `rotate(${turn}deg)`, background: bg, borderRadius: u(52), border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 10px 24px rgba(90,80,170,.18)", display: "flex", alignItems: "center", gap: u(14), padding: `0 ${u(6)} 0 ${u(14)}`, textAlign: "left" }}>
+          <span style={{ width: u(72), height: u(72), flexShrink: 0, borderRadius: "50%", background: dot, color: ink, display: "grid", placeItems: "center", boxShadow: "0 4px 12px rgba(90,80,170,.22)", border: `${u(5)} solid rgba(255,255,255,.85)` }}>
             <Icon style={{ width: u(40), height: u(40) }} />
           </span>
           <span style={{ minWidth: 0, flex: 1 }}>
-            <span style={{ display: "block", fontSize: u(32), lineHeight: u(36), fontWeight: 700 }}>{SCENARIOS[key].label}</span>
-            <span style={{ display: "block", marginTop: u(8), fontSize: u(21), color: "#474D73", whiteSpace: "nowrap" }}>
+            <span style={{ display: "block", fontSize: u(28), lineHeight: u(33), fontWeight: 700 }}>{SCENARIOS[key].label}</span>
+            <span style={{ display: "block", marginTop: u(8), fontSize: u(key === "police" ? 15.8 : 17.5), color: "#474D73", whiteSpace: "nowrap" }}>
               <span style={{ textTransform: "uppercase" }}>{tag}</span> • {active === key ? <>Active coach <span style={{ color: "#3ECF8E" }}>●</span></> : "Ready"}
             </span>
           </span>
-          <Fine n={5} color={() => "#A99BE8"} style={{ width: u(30), height: u(34), flexShrink: 0, alignSelf: "flex-start", marginTop: u(34) }} />
+          <Fine n={5} color={() => "#A99BE8"} style={{ position: "absolute", right: u(20), top: u(34), width: u(28), height: u(30) }} />
         </button>
       ))}
 
