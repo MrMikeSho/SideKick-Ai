@@ -79,7 +79,7 @@ export default function LiveStart({ active, onPick, onSetup, setupOpen, error })
             <Icon style={{ width: u(40), height: u(40) }} />
           </span>
           <span style={{ minWidth: 0, flex: 1 }}>
-            <span style={{ display: "block", fontSize: u(28), lineHeight: u(33), fontWeight: 700 }}>{SCENARIOS[key].label}</span>
+            <span style={{ display: "block", width: "min-content", fontSize: u(28), lineHeight: u(33), fontWeight: 700 }}>{SCENARIOS[key].label}</span>
             <span style={{ display: "block", marginTop: u(8), fontSize: u(key === "police" ? 15.8 : 17.5), color: "#474D73", whiteSpace: "nowrap" }}>
               <span style={{ textTransform: "uppercase" }}>{tag}</span> • {active === key ? <>Active coach <span style={{ color: "#3ECF8E" }}>●</span></> : "Ready"}
             </span>
