@@ -5,6 +5,7 @@ import { Blobs, Wave } from "@/components/LiveArt";
 import { MODES, SideKick, load, save } from "@/lib/native";
 
 const BARS = 40;
+const HEADER_WAVE = [0.1, 0.2, 0.35, 0.25, 0.5, 0.75, 0.45, 1, 0.6, 0.35, 0.8, 0.95, 0.55, 0.7, 0.4, 0.85, 0.6, 0.3, 0.45, 0.25, 0.15, 0.1];
 const STEPS = [
   ["Connect your earbuds or earphones.", "from-[#B9B4F8] to-[#9C8CEC]"],
   ["Tap Start, then lock the phone and pocket it.", "from-[#9CCBF5] to-[#6FD0C4]"],
@@ -65,7 +66,7 @@ export default function MicTest() {
           Back
         </Link>
         <div className="relative pt-4">
-          <Wave className="absolute -top-4 right-0 h-10 w-24 opacity-60" />
+          <Wave levels={HEADER_WAVE} className="absolute -top-4 right-0 h-9 w-28 opacity-80" />
           <h1 className="text-[2rem] font-extrabold leading-tight tracking-tight">Earphone mic test</h1>
         </div>
 
@@ -89,7 +90,7 @@ export default function MicTest() {
         </label>
 
         <button onClick={status.running ? stop : start}
-          className={`rounded-full py-5 text-2xl font-extrabold text-white shadow-[0_10px_24px_rgba(150,120,220,0.35)] [text-shadow:0_1px_3px_rgba(60,40,120,0.3)] active:scale-95 ${status.running ? "bg-gradient-to-r from-[#FF6B7A] to-[#FF4D7D]" : "bg-gradient-to-r from-[#9D8CFA] via-[#F79AD0] via-40% to-[#6FD6D2]"}`}>
+          className={`rounded-full py-5 text-2xl font-extrabold text-white shadow-[0_10px_24px_rgba(150,120,220,0.35)] [text-shadow:0_1px_3px_rgba(60,40,120,0.3)] active:scale-95 ${status.running ? "bg-gradient-to-r from-[#FF6B7A] to-[#FF4D7D]" : "bg-[linear-gradient(90deg,#9D8CFA,#F790CC_36%,#FFA98E_66%,#62D5CF)]"}`}>
           {status.running ? `Stop (${status.seconds}s)` : "Start"}
         </button>
 
