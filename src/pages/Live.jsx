@@ -159,7 +159,7 @@ export default function Live() {
           <MessageCircle className="h-6 w-6 text-[#F27A9B]" /> I'm out of words
           <ChevronRight className="ml-auto h-5 w-5 text-[#8B7CC8]" />
         </button>
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-mb-28" />
 
         <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[#F8F6FD] px-10 pb-5 pt-6">
           <button onClick={() => run(async () => setStatus(await SideKick.stop()))}
