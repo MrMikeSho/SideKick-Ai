@@ -19,6 +19,10 @@ for (const path of ["/", "/live", "/practice", "/mictest"]) {
     await page.locator("h1").first().waitFor();
     await page.screenshot({ path: "screen-home.png", fullPage: true });
   }
+  if (path === "/mictest") {
+    await page.setViewportSize({ width: 412, height: 870 });
+    await page.screenshot({ path: "screen-mictest.png", fullPage: true });
+  }
   failed ||= errors.length > 0;
   await page.close();
 }
