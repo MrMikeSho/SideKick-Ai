@@ -1,28 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  AlertTriangle, ArrowLeft, BarChart3, Briefcase, ChevronRight, ClipboardCheck, Ear, FileText,
-  MessageCircle, Mic, Repeat, Settings2, Sparkles, Square, Users,
-} from "lucide-react";
+import { ArrowLeft, ChevronRight, Ear, MessageCircle, Sparkles, Square } from "lucide-react";
 import { Blobs, Earbuds, Wave } from "@/components/LiveArt";
+import LiveStart from "@/components/LiveStart";
 import { SCENARIOS, MODEL, systemPrompt, getFeedback } from "@/lib/coach";
 import { MODES, SideKick, load, save } from "@/lib/native";
 
 const PHASES = { connecting: "Connecting", listening: "Listening", thinking: "Thinking", speaking: "Speaking" };
 
-// Look and position of each situation around the orb.
-const CARDS = [
-  { key: "meeting", icon: Users, tag: "Social", bg: "bg-[#F1EBFD]", ink: "text-[#8B6CF0]", place: "left-0 top-2 rotate-[5deg]" },
-  { key: "loan", icon: FileText, tag: "Financial", bg: "bg-[#FCDAD6]", ink: "text-[#6C7BEF]", place: "right-0 top-0 -rotate-[6deg]" },
-  { key: "enquiry", icon: ClipboardCheck, tag: "Formal", bg: "bg-[#D5F0E7]", ink: "text-[#2F9E78]", place: "left-0 top-[124px]" },
-  { key: "interview", icon: Briefcase, tag: "Career", bg: "bg-white", ink: "text-[#2F9E78]", place: "right-0 top-[124px]" },
-  { key: "presentation", icon: BarChart3, tag: "Public speaking", bg: "bg-white", ink: "text-[#4C8FA8]", place: "left-0 top-[246px] -rotate-[5deg]" },
-  { key: "police", icon: AlertTriangle, tag: "Safety", bg: "bg-[#CFE0FB]", ink: "text-[#2F9E78]", place: "right-0 top-[246px] rotate-[5deg]" },
-];
-
 const card = "rounded-3xl bg-white/80 shadow-[0_8px_30px_rgba(120,100,200,0.14)]";
 const field = "mt-1 w-full rounded-xl border border-[#D9D3EE] bg-white p-3";
-const grad = "bg-gradient-to-r from-[#FF8E92] via-[#D894E0] to-[#9B8CF0]";
 
 // Saved on the phone, so it is still there next time.
 function useSaved(key, fallback) {
@@ -114,6 +101,7 @@ export default function Live() {
 
   if (status.running) {
     return (
+      <div className="relative isolate min-h-screen">
       <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 pb-28 pt-6 text-[#1B1F52]">
         <Blobs />
         <header className="flex items-center justify-between">
@@ -168,68 +156,17 @@ export default function Live() {
           </button>
         </div>
       </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6 text-[#1B1F52]">
+    <div className="relative isolate min-h-screen overflow-hidden">
       <Blobs />
-      <header className="flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3 font-bold">
-          <span className="rounded-full bg-gradient-to-br from-[#B7A5FA] to-[#8473E8] p-2 text-white"><ArrowLeft className="h-5 w-5" /></span>
-          Home
-        </Link>
-        <Link to="/practice" className="flex items-center gap-2 rounded-full border border-[#C9BEF5] bg-white/70 px-4 py-2 text-sm font-bold">
-          <Repeat className="h-4 w-4" /> Practise instead
-        </Link>
-      </header>
-
-      <div>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight">Live<br />SideKick</h1>
-          <Wave className="mb-2 h-14 w-28" />
-        </div>
-        <p className="mt-3 inline-block rounded-full border border-[#D9D3EE] bg-white/70 px-3 py-1 text-xs font-bold tracking-wide text-[#4B3FA0]">
-          <span className="text-[#3ECF8E]">●</span> LIVE COACHING • AI AUDIO
-        </p>
-        <p className="mt-2 text-[#6B6A94]">Put your earbuds in, tap a situation, wait for "Ready", then say "hi".</p>
-      </div>
-      {alert}
-
-      <div className="relative h-[336px]">
-        <div aria-hidden="true" className="absolute left-1/2 top-[168px] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D9D3EE]" />
-        <div aria-hidden="true" className="absolute left-1/2 top-[168px] flex h-56 w-56 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-[#B79CF8] via-[#A9B8F5] to-[#A8E6D2] shadow-[0_0_60px_rgba(167,139,250,0.55)]">
-          <Wave white className="h-20 w-48 opacity-80" />
-        </div>
-        {CARDS.map(({ key, icon: Icon, tag, bg, ink, place }) => (
-          <button key={key} onClick={() => begin(key)}
-            className={`absolute flex min-h-[76px] w-[44%] items-center gap-2 rounded-3xl p-2 text-left shadow-[0_8px_24px_rgba(90,80,170,0.18)] active:scale-95 ${bg} ${place}`}>
-            <span className={`rounded-full bg-white p-2 shadow ${ink}`}><Icon className="h-5 w-5" /></span>
-            <span className="min-w-0">
-              <span className="block text-sm font-bold leading-tight">{SCENARIOS[key].label}</span>
-              <span className="block text-[10px] uppercase text-[#4F5378]">
-                {tag}{scenario === key && <span aria-hidden="true" className="text-[#3ECF8E]"> ●</span>}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <p className="text-center text-sm font-semibold"><span className="text-[#3ECF8E]">●</span> Ready when you are</p>
-
-      <Link to="/mictest" className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-[#A99AF2] via-[#E7A3D3] to-[#9CCBF5] p-4 text-white shadow-lg">
-        <span className="rounded-full bg-white p-3 text-[#8473E8]"><Mic className="h-6 w-6" /></span>
-        <span>
-          <span className="block text-lg font-bold">Test earphone mic</span>
-          <span className="block text-xs">works with your phone locked</span>
-        </span>
-        <ChevronRight className="ml-auto h-6 w-6" />
-      </Link>
-
-      <p className="flex items-center gap-3 rounded-2xl border border-[#F8D9A8] bg-[#FFF3E0] p-3 text-sm">
-        <AlertTriangle className="h-5 w-5 shrink-0 text-[#F59E0B]" /> At roadblocks, use it only when parked and answer truthfully.
-      </p>
-
+      <main className="mx-auto max-w-md text-[#1B1F52]">
+        <LiveStart active={scenario} onPick={begin} error={error} setupOpen={setup}
+          onSetup={() => (setup ? setSetup(false) : openSetup())} />
+        <div className="flex flex-col gap-4 px-4 pb-6">
       {turns.length > 0 && (
         <section className={`${card} p-4`}>
           <h2 className="font-bold">Last conversation</h2>
@@ -241,10 +178,7 @@ export default function Live() {
         </section>
       )}
 
-      <button ref={setupRef} aria-expanded={setup} onClick={() => (setup ? setSetup(false) : openSetup())}
-        className={`flex items-center justify-center gap-3 rounded-full py-4 text-xl font-bold text-white shadow-lg ${grad}`}>
-        <Settings2 className="h-6 w-6" /> Set up
-      </button>
+      <div ref={setupRef} />
       {setup && (
         <section className={`${card} p-4`}>
           <label className="block text-sm font-semibold">AI key
@@ -282,6 +216,8 @@ export default function Live() {
           <pre className="mt-2 select-text whitespace-pre-wrap text-xs">{status.diag}</pre>
         </details>
       )}
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

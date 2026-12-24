@@ -5,7 +5,7 @@ const base = "http://localhost:4173";
 const browser = await chromium.launch();
 let failed = false;
 for (const path of ["/", "/live", "/practice", "/mictest"]) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base + path);
