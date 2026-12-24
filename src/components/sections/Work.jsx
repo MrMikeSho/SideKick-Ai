@@ -66,7 +66,7 @@ export default function Work() {
               <div
                 className={`flex h-full w-full flex-col justify-between bg-gradient-to-br ${p.gradient} min-h-[170px] gap-5 p-7 transition-transform duration-500 group-hover:scale-[1.03]`}
               >
-                <Link to="/live" aria-label={`Start SideKick for ${p.title}`} className="absolute inset-0 z-10" />
+                <Link to="/live" aria-label={`${p.title}: open the live screen`} className="absolute inset-0 z-10" />
                 {/* Sheen on hover */}
                 <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
