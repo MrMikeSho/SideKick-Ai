@@ -60,6 +60,9 @@ try {
   check(requests[0]?.key === "pretend-key" && requests[0].url.endsWith("/models/m:generateContent"), "request reached the AI server correctly");
   adb("shell input keyevent KEYCODE_WAKEUP");
   adb("shell wm dismiss-keyguard");
+  await new Promise((r) => setTimeout(r, 2000));
+  await page.getByRole("button", { name: "Stop" }).waitFor();
+  await page.screenshot({ path: "screen-live.png" });
   await native("stop");
   await until("service stops", (s) => !s.running);
 

@@ -65,4 +65,4 @@ jobs:
           if [ "$GITHUB_REF_NAME" = "main" ]; then tag=stable; apk=SideKick.apk; else tag=test-latest; apk=SideKick-test.apk; fi
           cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "SideKick $tag" --notes "Built from $GITHUB_REF_NAME after automated checks."
-          gh release upload "$tag" "$apk" phone-check.png --clobber
+          gh release upload "$tag" "$apk" phone-check.png screen-*.png --clobber

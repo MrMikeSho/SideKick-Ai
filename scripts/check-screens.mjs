@@ -11,6 +11,14 @@ for (const path of ["/", "/live", "/practice", "/mictest"]) {
   await page.goto(base + path);
   await page.locator("h1").first().waitFor({ timeout: 10000 }).catch((e) => errors.push(e.message));
   console.log(path, errors.length ? "FAILED " + errors.join("; ") : "ok");
+  if (path === "/live") {
+    // Pictures of the new design, with and without a saved key.
+    await page.screenshot({ path: "screen-setup.png", fullPage: true });
+    await page.evaluate(() => localStorage.setItem("sk_key", "pretend"));
+    await page.reload();
+    await page.locator("h1").first().waitFor();
+    await page.screenshot({ path: "screen-home.png", fullPage: true });
+  }
   failed ||= errors.length > 0;
   await page.close();
 }
