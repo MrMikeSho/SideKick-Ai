@@ -1,3 +1,4 @@
+import Pastel from "@/components/Pastel";
 import ScrollProgress from "@/components/ScrollProgress";
 import Hero from "@/components/sections/Hero";
 import Marquee from "@/components/sections/Marquee";
@@ -9,7 +10,8 @@ import Footer from "@/components/sections/Footer";
 // SideKick landing page
 export default function Home() {
   return (
-    <main className="relative bg-[#EFE9DA]">
+    <main className="relative isolate overflow-x-clip text-[#111B5E]">
+      <Pastel />
       <ScrollProgress />
       <Hero />
       <Marquee />

@@ -1,9 +1,4 @@
-/**
- * A grounded "gallery portrait" frame for character assets.
- * Deep sage interior, a warm cream border like a picture frame, a floor
- * line and soft shadow so the character stands on a solid surface — never
- * floating. Warm light gradient echoes the hero image's lighting.
- */
+// A soft pastel frame for character pictures.
 export default function CharacterFrame({
   src,
   alt = "",
@@ -12,26 +7,8 @@ export default function CharacterFrame({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[1.75rem] border-[5px] border-[#E5DDC9] bg-[#3D4D2E] shadow-[0_24px_60px_-18px_rgba(60,50,30,0.35)] ${className}`}
+      className={`relative overflow-hidden rounded-[1.75rem] border border-white bg-gradient-to-br from-[#BFC3E0] via-[#D2BBE4] to-[#E6C3CF] shadow-[0_24px_60px_-18px_rgba(90,80,170,0.35)] ${className}`}
     >
-      {/* Warm light from top-right (echoes hero image lighting) */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(90,110,68,0.55) 0%, rgba(0,0,0,0) 42%, rgba(255,244,214,0.16) 100%)",
-        }}
-      />
-      {/* Floor surface — darker band at the bottom */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[20%]"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.32) 100%)",
-        }}
-      />
-      {/* Ground shadow under the character */}
-      <div className="absolute bottom-[15%] left-1/2 h-3 w-[52%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-md" />
       {/* Character — grounded, feet on the floor */}
       <img
         src={src}

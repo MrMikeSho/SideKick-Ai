@@ -19,6 +19,15 @@ for (const path of ["/", "/live", "/practice", "/mictest"]) {
     await page.locator("h1").first().waitFor();
     await page.screenshot({ path: "screen-home.png", fullPage: true });
   }
+  if (path === "/") {
+    // Scroll through first, so sections that fade in are visible in the picture.
+    await page.setViewportSize({ width: 412, height: 870 });
+    for (let y = 0; y < 6000; y += 400) { await page.mouse.wheel(0, 400); await page.waitForTimeout(150); }
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "screen-front.png", fullPage: true });
+  }
   if (path === "/mictest") {
     await page.setViewportSize({ width: 412, height: 870 });
     await page.screenshot({ path: "screen-mictest.png", fullPage: true });
